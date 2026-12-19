@@ -177,7 +177,7 @@ const MOTION_STYLES = `
     transition: width 0.2s ease;
   }
 
-  @media (max-width: 1120px) {
+  @media (max-width: 1280px) {
     .ev-dashboard-grid {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -2381,12 +2381,16 @@ if (currentPage === "new-analysis") {
                                 background: hoveredRow === rowKey ? "var(--accent-tint)" : "transparent"
                               }}
                             >
-                              <td className="case-id" style={{ ...tdStyle, color: "var(--case-id-color)", fontWeight: 600 }}>
+                              <td className="case-id" style={{ ...tdStyle, color: "var(--case-id-color)", fontWeight: 600, whiteSpace: "nowrap" }}>
                                 {item.caseId}
                               </td>
-                              <td style={tdStyle}>{item.question}</td>
+                              <td style={tdStyle}>
+                                <span className="ev-recent-question" title={item.question}>
+                                  {item.question}
+                                </span>
+                              </td>
                               <td style={tdStyle}>{renderStatusBadge(decision)}</td>
-                              <td className="date" style={{ ...tdStyle, color: "var(--text-secondary)" }}>
+                              <td className="date" style={{ ...tdStyle, color: "var(--text-secondary)", whiteSpace: "nowrap" }}>
                                 {formatDate(item.createdAt)}
                               </td>
                               <td style={tdStyle}>

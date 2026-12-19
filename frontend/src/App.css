@@ -1261,6 +1261,15 @@ select:focus-visible {
   transition: border-color 0.18s ease, transform 0.18s ease;
 }
 
+.ev-recent-question {
+  display: -webkit-box;
+  max-width: 360px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
 .ev-mix-item:hover {
   border-color: var(--line-strong);
   transform: translateY(-1px);
