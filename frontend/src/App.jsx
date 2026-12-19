@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import NewAnalysis from "./pages/NewAnalysis";
-import LandingPage from "./pages/LandingPage";
+import LandingPage from "./pages/Landingpage";
 import AuthPage from "./pages/AuthPage";
 
 import {
