@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import NewAnalysis from "./pages/NewAnalysis";
 import LandingPage from "./pages/Landingpage";
 import AuthPage from "./pages/AuthPage";
@@ -11,7 +11,6 @@ import {
   Settings,
   Plus,
   Search,
-  Bell,
   ArrowUpRight,
   ShieldCheck,
   ShieldX,
@@ -309,11 +308,6 @@ const MOTION_STYLES = `
       border-radius: 9px !important;
     }
 
-    .ev-topbar .notification .ev-live-dot {
-      top: 4px !important;
-      right: 5px !important;
-    }
-
     .ev-topbar.has-search {
       grid-template-columns: minmax(0, 1fr);
       gap: 6px !important;
@@ -433,7 +427,10 @@ function VerdictSeal({ kind = "review", evidence = 0, conflicts = 0, gaps = 0 })
 
 function App() {
   const [currentPage, setCurrentPage] = useState(() =>
-    localStorage.getItem("evidentra-token") ? "overview" : "landing"
+    performance.getEntriesByType("navigation")[0]?.type === "reload" &&
+      sessionStorage.getItem("evidentra-token")
+      ? "overview"
+      : "landing"
   );
   const [cases, setCases] = useState([]);
   const [documents, setDocuments] = useState([]);
@@ -444,8 +441,10 @@ function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [hoveredRow, setHoveredRow] = useState(null);
   const [hoveredNav, setHoveredNav] = useState(null);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [apiStatus, setApiStatus] = useState("checking");
   const [decisionFilter, setDecisionFilter] = useState("all");
+  const profileMenuRef = useRef(null);
   const handleAuthSuccess = () => {
   setCurrentPage("overview");
 };
@@ -459,10 +458,35 @@ const [theme, setTheme] = useState(() => {
 });
 
 useEffect(() => {
-  
   document.documentElement.setAttribute("data-theme", theme);
   localStorage.setItem("evidentra-theme", theme);
 }, [theme]);
+
+useEffect(() => {
+  localStorage.removeItem("evidentra-token");
+  localStorage.removeItem("evidentra-user");
+}, []);
+
+useEffect(() => {
+  if (!profileMenuOpen) return undefined;
+
+  const closeOnOutsideClick = (event) => {
+    if (!profileMenuRef.current?.contains(event.target)) {
+      setProfileMenuOpen(false);
+    }
+  };
+  const closeOnEscape = (event) => {
+    if (event.key === "Escape") setProfileMenuOpen(false);
+  };
+
+  document.addEventListener("mousedown", closeOnOutsideClick);
+  document.addEventListener("keydown", closeOnEscape);
+
+  return () => {
+    document.removeEventListener("mousedown", closeOnOutsideClick);
+    document.removeEventListener("keydown", closeOnEscape);
+  };
+}, [profileMenuOpen]);
 
 // Backend health check for the Settings > System Status panel
 useEffect(() => {
@@ -487,7 +511,7 @@ useEffect(() => {
 const currentUser = (() => {
   try {
     return JSON.parse(
-      localStorage.getItem("evidentra-user") || "{}"
+      sessionStorage.getItem("evidentra-user") || "{}"
     );
   } catch {
     return {};
@@ -511,6 +535,23 @@ const toggleTheme = () => {
   );
 };
 
+const clearAuthentication = (page) => {
+  sessionStorage.removeItem("evidentra-token");
+  sessionStorage.removeItem("evidentra-user");
+  localStorage.removeItem("evidentra-token");
+  localStorage.removeItem("evidentra-user");
+  setCases([]);
+  setDocuments([]);
+  setSelectedCase(null);
+  setSearchQuery("");
+  setError("");
+  setMobileMenuOpen(false);
+  setProfileMenuOpen(false);
+  setCurrentPage(page);
+};
+
+const handleSessionExpired = () => clearAuthentication("auth");
+
   // ==========================================
 // FETCH ALL CASES
 // ==========================================
@@ -519,7 +560,7 @@ const fetchCases = async () => {
     setLoading(true);
     setError("");
 
-    const token = localStorage.getItem("evidentra-token");
+    const token = sessionStorage.getItem("evidentra-token");
 
     const response = await fetch(`${API_URL}/api/cases`, {
       headers: {
@@ -528,6 +569,11 @@ const fetchCases = async () => {
     });
 
     const data = await response.json();
+
+    if (response.status === 401) {
+      handleSessionExpired();
+      return;
+    }
 
     if (!response.ok) {
       throw new Error(data.message || "Unable to fetch cases.");
@@ -550,7 +596,7 @@ const fetchDocuments = async () => {
     setLoading(true);
     setError("");
 
-    const token = localStorage.getItem("evidentra-token");
+    const token = sessionStorage.getItem("evidentra-token");
 
     const response = await fetch(`${API_URL}/api/documents`, {
       headers: {
@@ -559,6 +605,11 @@ const fetchDocuments = async () => {
     });
 
     const data = await response.json();
+
+    if (response.status === 401) {
+      handleSessionExpired();
+      return;
+    }
 
     if (!response.ok) {
       throw new Error(data.message || "Unable to fetch documents.");
@@ -630,7 +681,7 @@ const fetchDocuments = async () => {
     setLoading(true);
     setError("");
 
-    const token = localStorage.getItem("evidentra-token");
+    const token = sessionStorage.getItem("evidentra-token");
 
     const response = await fetch(
       `${API_URL}/api/cases/${encodeURIComponent(caseId)}`,
@@ -642,6 +693,11 @@ const fetchDocuments = async () => {
     );
 
     const data = await response.json();
+
+    if (response.status === 401) {
+      handleSessionExpired();
+      return;
+    }
 
     if (!response.ok) {
       throw new Error(data.message || "Unable to fetch case details.");
@@ -796,15 +852,7 @@ const fetchDocuments = async () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("evidentra-token");
-    localStorage.removeItem("evidentra-user");
-    setCases([]);
-    setDocuments([]);
-    setSelectedCase(null);
-    setSearchQuery("");
-    setError("");
-    setMobileMenuOpen(false);
-    setCurrentPage("landing");
+    clearAuthentication("landing");
   };
 
   // ==========================================
@@ -1376,43 +1424,49 @@ const fetchDocuments = async () => {
           </button>
         )}
 
-        <button
-          type="button"
-          className="icon-button notification"
-          style={styles.iconBtn}
-          title="Notifications"
-        >
-          <Bell size={18} />
-          <span
-            className="ev-live-dot"
+        <div className="ev-profile-menu" ref={profileMenuRef}>
+          <button
+            type="button"
+            className="top-avatar ev-top-avatar ev-profile-trigger"
+            aria-label="Open profile menu"
+            aria-haspopup="menu"
+            aria-expanded={profileMenuOpen}
+            onClick={() => setProfileMenuOpen((isOpen) => !isOpen)}
             style={{
-              position: "absolute",
-              top: "8px",
-              right: "9px",
-              width: "7px",
-              height: "7px",
-              borderRadius: "50%",
-              background: "#22d3ee"
+              width: "38px",
+              height: "38px",
+              borderRadius: "11px",
+              display: "grid",
+              placeItems: "center",
+              fontWeight: 700,
+              fontSize: "14px",
+              color: "#fff",
+              flexShrink: 0,
+              padding: 0,
+              border: "none",
+              background: "linear-gradient(135deg, #4f46e5, #8b5cf6)"
             }}
-          />
-        </button>
+          >
+            <span>{userInitial}</span>
+          </button>
 
-        <div
-          className="top-avatar ev-top-avatar"
-          style={{
-            width: "38px",
-            height: "38px",
-            borderRadius: "11px",
-            display: "grid",
-            placeItems: "center",
-            fontWeight: 700,
-            fontSize: "14px",
-            color: "#fff",
-            flexShrink: 0,
-            background: "linear-gradient(135deg, #4f46e5, #8b5cf6)"
-          }}
-        >
-          <span>{userInitial}</span>
+          {profileMenuOpen && (
+            <div className="ev-profile-dropdown" role="menu">
+              <div className="ev-profile-dropdown-user">
+                <strong>{userName}</strong>
+                {userEmail && <span>{userEmail}</span>}
+              </div>
+              <button
+                type="button"
+                className="ev-profile-logout"
+                role="menuitem"
+                onClick={handleLogout}
+              >
+                <LogOut size={16} />
+                Log out
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>
@@ -1504,6 +1558,7 @@ if (currentPage === "new-analysis") {
               <NewAnalysis
                 theme={theme}
                 onBack={() => setCurrentPage("overview")}
+                onAuthExpired={handleSessionExpired}
               />
             </div>
             {renderFooter()}
@@ -1845,7 +1900,11 @@ if (currentPage === "new-analysis") {
           currentPage === "all-cases" || currentPage === "documents"
         )}
 
-        <div className="dashboard-content ev-content ev-enter" key={currentPage} style={styles.content}>
+        <div
+          className={`dashboard-content ev-content ev-enter ${currentPage === "overview" ? "ev-overview-page" : ""}`}
+          key={currentPage}
+          style={styles.content}
+        >
           {renderErrorBanner()}
 
           {loading && (
@@ -2164,13 +2223,17 @@ if (currentPage === "new-analysis") {
                               background: hoveredRow === rowKey ? "var(--accent-tint)" : "transparent"
                             }}
                           >
-                            <td className="case-id" style={{ ...tdStyle, color: "var(--case-id-color)", fontWeight: 600 }}>
+                            <td className="case-id" style={{ ...tdStyle, color: "var(--case-id-color)", fontWeight: 600, whiteSpace: "nowrap" }}>
                               {item.caseId}
                             </td>
-                            <td style={tdStyle}>{item.question}</td>
+                            <td style={tdStyle}>
+                              <span className="ev-question-preview" title={item.question}>
+                                {item.question}
+                              </span>
+                            </td>
                             <td style={tdStyle}>{renderStatusBadge(decision)}</td>
                             <td style={{ ...tdStyle, color: "var(--text-body)" }}>{item.status}</td>
-                            <td className="date" style={{ ...tdStyle, color: "var(--text-secondary)" }}>
+                            <td className="date" style={{ ...tdStyle, color: "var(--text-secondary)", whiteSpace: "nowrap" }}>
                               {formatDate(item.createdAt)}
                             </td>
                             <td style={tdStyle}>
@@ -2385,7 +2448,7 @@ if (currentPage === "new-analysis") {
                                 {item.caseId}
                               </td>
                               <td style={tdStyle}>
-                                <span className="ev-recent-question" title={item.question}>
+                                <span className="ev-question-preview" title={item.question}>
                                   {item.question}
                                 </span>
                               </td>
@@ -2659,14 +2722,18 @@ if (currentPage === "new-analysis") {
                               background: hoveredRow === rowKey ? "var(--accent-tint)" : "transparent"
                             }}
                           >
-                            <td className="case-id" style={{ ...tdStyle, color: "var(--case-id-color)", fontWeight: 600 }}>
+                            <td className="case-id" style={{ ...tdStyle, color: "var(--case-id-color)", fontWeight: 600, whiteSpace: "nowrap" }}>
                               {item.caseId}
                             </td>
-                            <td style={tdStyle}>{item.question}</td>
+                            <td style={tdStyle}>
+                              <span className="ev-question-preview" title={item.question}>
+                                {item.question}
+                              </span>
+                            </td>
                             <td style={{ ...tdStyle, color: "var(--text-body)" }}>{item.status}</td>
                             <td style={tdStyle}>{renderStatusBadge(decision)}</td>
                             <td style={tdStyle}>{item.documentCount ?? 0}</td>
-                            <td className="date" style={{ ...tdStyle, color: "var(--text-secondary)" }}>
+                            <td className="date" style={{ ...tdStyle, color: "var(--text-secondary)", whiteSpace: "nowrap" }}>
                               {formatDate(item.createdAt)}
                             </td>
                             <td style={tdStyle}>

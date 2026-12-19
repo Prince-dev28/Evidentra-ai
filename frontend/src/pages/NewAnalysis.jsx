@@ -97,7 +97,7 @@ function VerdictSeal({ verdict, evidence, conflicts, gaps }) {
   );
 }
 
-function NewAnalysis({ onBack, theme = "dark" }) {
+function NewAnalysis({ onBack, onAuthExpired, theme = "dark" }) {
   const fileInputRef = useRef(null);
 
   const [caseId, setCaseId] = useState("");
@@ -231,7 +231,7 @@ function NewAnalysis({ onBack, theme = "dark" }) {
     try {
       setIsSubmitting(true);
 
-      const token = localStorage.getItem("evidentra-token");
+      const token = sessionStorage.getItem("evidentra-token");
 
       const response = await fetch(`${API_URL}/api/analyze`, {
         method: "POST",
@@ -240,6 +240,11 @@ function NewAnalysis({ onBack, theme = "dark" }) {
       });
 
       const data = await response.json();
+
+      if (response.status === 401) {
+        onAuthExpired();
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(data.message || "Document upload failed.");

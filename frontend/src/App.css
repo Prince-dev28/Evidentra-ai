@@ -272,12 +272,69 @@ html[data-theme="light"] .icon-button:hover {
   color: #7955E8 !important;
 }
 
-html[data-theme="light"] .notification span {
-  background: #8B5CF6;
-}
-
 html[data-theme="light"] .top-avatar {
   color: white !important;
+}
+
+.ev-profile-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.ev-profile-trigger {
+  cursor: pointer;
+}
+
+.ev-profile-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 80;
+  width: min(260px, calc(100vw - 32px));
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-panel);
+  box-shadow: 0 16px 40px var(--shadow-color);
+}
+
+.ev-profile-dropdown-user {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.ev-profile-dropdown-user strong {
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.ev-profile-dropdown-user span {
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.ev-profile-logout {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--danger-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.ev-profile-logout:hover {
+  background: var(--bg-card-hover);
 }
 
 /* =====================================================
@@ -1261,7 +1318,114 @@ select:focus-visible {
   transition: border-color 0.18s ease, transform 0.18s ease;
 }
 
-.ev-recent-question {
+.ev-overview-page .ev-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 88% 18%, rgba(34, 211, 238, 0.15), transparent 32%),
+    radial-gradient(ellipse at 78% 100%, rgba(124, 58, 237, 0.16), transparent 42%),
+    var(--hero-bg) !important;
+}
+
+.ev-overview-page .ev-hero::after {
+  position: absolute;
+  top: -150px;
+  right: -74px;
+  width: 270px;
+  aspect-ratio: 1;
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 26px rgba(167, 139, 250, 0.06),
+    0 0 0 52px rgba(34, 211, 238, 0.04);
+  content: "";
+  pointer-events: none;
+}
+
+.ev-overview-page .ev-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ev-overview-page .ev-hero h1 {
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.ev-overview-page .ev-stat-card {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.ev-overview-page .ev-stat-card:nth-child(1) {
+  --stat-accent: #818cf8;
+  --stat-glow: rgba(99, 102, 241, 0.18);
+}
+
+.ev-overview-page .ev-stat-card:nth-child(2) {
+  --stat-accent: #34d399;
+  --stat-glow: rgba(16, 185, 129, 0.14);
+}
+
+.ev-overview-page .ev-stat-card:nth-child(3) {
+  --stat-accent: #fb7185;
+  --stat-glow: rgba(244, 63, 94, 0.14);
+}
+
+.ev-overview-page .ev-stat-card:nth-child(4) {
+  --stat-accent: #fbbf24;
+  --stat-glow: rgba(245, 158, 11, 0.14);
+}
+
+.ev-overview-page .ev-stat-card::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--stat-accent), transparent);
+  content: "";
+}
+
+.ev-overview-page .ev-stat-card::after {
+  position: absolute;
+  top: -78px;
+  right: -74px;
+  width: 170px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--stat-glow), transparent 70%);
+  content: "";
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ev-overview-page .ev-stat-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.ev-overview-page .ev-stat-card h2 {
+  font-size: 32px !important;
+  line-height: 1;
+  letter-spacing: -0.04em !important;
+}
+
+.ev-overview-page .cases-panel,
+.ev-overview-page .activity-panel {
+  border-radius: 20px !important;
+}
+
+.ev-overview-page .ev-table-wrap thead th {
+  color: var(--text-muted) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.12em !important;
+}
+
+.ev-overview-page .ev-table-wrap tbody tr:last-child td {
+  border-bottom-color: transparent !important;
+}
+
+.ev-question-preview {
   display: -webkit-box;
   max-width: 360px;
   overflow: hidden;

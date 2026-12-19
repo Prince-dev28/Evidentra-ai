@@ -67,13 +67,15 @@ function AuthPage({
       }
 
       // Save authentication token
-      localStorage.setItem("evidentra-token", data.token);
+      sessionStorage.setItem("evidentra-token", data.token);
+      localStorage.removeItem("evidentra-token");
 
       // Save logged-in user details
-      localStorage.setItem(
+      sessionStorage.setItem(
         "evidentra-user",
         JSON.stringify(data.user)
       );
+      localStorage.removeItem("evidentra-user");
 
       // Notify App.jsx about successful authentication
       onAuthSuccess(data.user);
