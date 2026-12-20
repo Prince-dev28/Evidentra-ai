@@ -123,6 +123,17 @@ function NewAnalysis({ onBack, onAuthExpired, theme = "dark" }) {
     return () => clearInterval(timer);
   }, [isSubmitting]);
 
+  // Show the analyzing popup as a native modal dialog. It lives in the browser's
+  // top layer, so it is always centered on the screen, whatever wraps this page.
+  const scanDialogRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = scanDialogRef.current;
+    if (isSubmitting && dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  }, [isSubmitting]);
+
   // Handle file selection (also used by drag & drop)
   const handleFiles = (event) => {
     const selectedFiles = Array.from(event.target.files || []);
@@ -323,7 +334,7 @@ function NewAnalysis({ onBack, onAuthExpired, theme = "dark" }) {
           <div className="analysis-heading na-heading">
             <div className="analysis-badge na-badge">
               <Sparkles size={14} />
-              ANALYSIS COMPLETED
+              Analysis completed
             </div>
 
             <h1>Analysis Results</h1>
@@ -337,17 +348,17 @@ function NewAnalysis({ onBack, onAuthExpired, theme = "dark" }) {
           {/* CASE INFORMATION */}
           <div className="result-case-info na-case-grid">
             <div>
-              <span>CASE ID</span>
+              <span>Case ID</span>
               <h3 className="na-case-id">{caseId}</h3>
             </div>
 
             <div>
-              <span>DOCUMENTS ANALYZED</span>
+              <span>Documents analyzed</span>
               <h3>{files.length}</h3>
             </div>
 
             <div>
-              <span>STATUS</span>
+              <span>Status</span>
               <h3 className="completed-status">Completed</h3>
             </div>
           </div>
@@ -365,7 +376,7 @@ function NewAnalysis({ onBack, onAuthExpired, theme = "dark" }) {
             />
 
             <div className="na-verdict-note">
-              <span className="na-eyebrow">YOUR QUESTION</span>
+              <span className="na-eyebrow">Your question</span>
               <p className="na-verdict-question">{question}</p>
               <p className="na-verdict-desc">{verdict.description}</p>
             </div>
@@ -549,7 +560,7 @@ function NewAnalysis({ onBack, onAuthExpired, theme = "dark" }) {
         <div className="analysis-heading na-heading">
           <div className="analysis-badge na-badge">
             <Sparkles size={14} />
-            AI-POWERED ANALYSIS
+            AI-powered analysis
           </div>
 
           <h1>Create New Analysis</h1>
@@ -792,7 +803,13 @@ function NewAnalysis({ onBack, onAuthExpired, theme = "dark" }) {
 
       {/* ANALYZING OVERLAY */}
       {isSubmitting && (
-        <div className="na-scan-overlay" role="status" aria-live="polite">
+        <dialog
+          ref={scanDialogRef}
+          className="na-scan-overlay"
+          aria-live="polite"
+          aria-label="Analyzing documents"
+          onCancel={(e) => e.preventDefault()}
+        >
           <div className="na-scan-card">
             <div className="na-scan-visual" aria-hidden="true">
               <ScanSearch size={34} />
@@ -823,7 +840,7 @@ function NewAnalysis({ onBack, onAuthExpired, theme = "dark" }) {
               ))}
             </ol>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );
