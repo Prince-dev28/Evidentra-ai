@@ -1289,7 +1289,7 @@ const fetchDocuments = async () => {
 
           <button
             type="button"
-            className="nav-item"
+            className="nav-item nav-logout"
             style={styles.navItem(false, hoveredNav === "logout")}
             onMouseEnter={() => setHoveredNav("logout")}
             onMouseLeave={() => setHoveredNav(null)}
@@ -1735,7 +1735,7 @@ if (currentPage === "new-analysis") {
                   </div>
 
                   <div className="table-container ev-table-wrap" style={{ overflowX: "auto" }}>
-                    <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                    <table className="ev-tbl-case-docs" style={{ width: "100%", borderCollapse: "collapse" }}>
                       <thead>
                         <tr style={{ background: "var(--surface-raised)" }}>
                           <th style={thStyle}>DOCUMENT ID</th>
@@ -1995,7 +1995,7 @@ if (currentPage === "new-analysis") {
                 </div>
 
                 <div className="table-container ev-table-wrap" style={{ overflowX: "auto" }}>
-                  <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <table className="ev-tbl-docs" style={{ width: "100%", borderCollapse: "collapse" }}>
                     <thead>
                       <tr style={{ background: "var(--surface-raised)" }}>
                         <th style={thStyle}>DOCUMENT ID</th>
@@ -2196,7 +2196,7 @@ if (currentPage === "new-analysis") {
                 </div>
 
                 <div className="table-container ev-table-wrap" style={{ overflowX: "auto" }}>
-                  <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <table className="ev-tbl-evals" style={{ width: "100%", borderCollapse: "collapse" }}>
                     <thead>
                       <tr style={{ background: "var(--surface-raised)" }}>
                         <th style={thStyle}>CASE ID</th>
@@ -2418,7 +2418,7 @@ if (currentPage === "new-analysis") {
                   </div>
 
                   <div className="table-container ev-table-wrap" style={{ overflowX: "auto" }}>
-                    <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                    <table className="ev-tbl-recent" style={{ width: "100%", borderCollapse: "collapse" }}>
                       <thead>
                         <tr style={{ background: "var(--surface-raised)" }}>
                           <th style={thStyle}>CASE ID</th>
@@ -2694,7 +2694,7 @@ if (currentPage === "new-analysis") {
                 </div>
 
                 <div className="table-container ev-table-wrap" style={{ overflowX: "auto" }}>
-                  <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <table className="ev-tbl-cases" style={{ width: "100%", borderCollapse: "collapse" }}>
                     <thead>
                       <tr style={{ background: "var(--surface-raised)" }}>
                         <th style={thStyle}>CASE ID</th>
