@@ -116,7 +116,7 @@ function AuthPage({
             src={theme === "light"
               ? "/images/evidentra-wordmark-light.png"
               : "/images/evidentra-wordmark.png"}
-            alt="Evidentra Decision Intelligence"
+            alt=""
           />
         </button>
 
@@ -175,16 +175,32 @@ function AuthPage({
                 <CheckCircle2 size={16} />
               </div>
               <div>
-                <h4>Secure Workspace Protection</h4>
-                <p>Enterprise-grade encryption and privacy controls.</p>
+                <h4>Your Own Private Workspace</h4>
+                <p>Sign in to reach your own cases, documents and verdicts.</p>
               </div>
             </div>
           </div>
 
-          <div className="auth-info-footer">
-            <div className="live-pulse-container">
-              <span className="live-pulse" />
-              <span>System Operational · SOC2 Certified</span>
+          <div className="auth-seal-card" aria-hidden="true">
+            <span className="auth-seal-tag">EXAMPLE VERDICT</span>
+
+            <div className="ev-verdict" style={{ "--v": "var(--success)" }}>
+              <div className="ev-verdict-ring">
+                <div className="ev-verdict-core">
+                  <ShieldCheck size={30} strokeWidth={2} />
+                </div>
+              </div>
+
+              <div className="ev-verdict-body">
+                <span className="ev-verdict-label">FINAL VERDICT</span>
+                <span className="ev-verdict-word">Eligible</span>
+
+                <div className="ev-verdict-stats">
+                  <span><b>3</b> evidence</span>
+                  <span><b>0</b> conflicts</span>
+                  <span><b>0</b> gaps</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -194,7 +210,13 @@ function AuthPage({
           <div className="auth-card">
             
             <div className="auth-icon">
-              <Sparkles size={24} />
+              <img
+                className="auth-icon-logo"
+                src={theme === "light"
+                  ? "/images/evidentra-wordmark-light.png"
+                  : "/images/evidentra-wordmark.png"}
+                alt=""
+              />
             </div>
 
             <div className="auth-heading">
@@ -326,7 +348,7 @@ function AuthPage({
             {/* SECURITY MESSAGE */}
             <div className="auth-security">
               <ShieldCheck size={14} className="security-icon" />
-              <span>Protected by enterprise-grade secure authentication.</span>
+              <span>Your session is secured with token-based authentication.</span>
             </div>
 
           </div>
