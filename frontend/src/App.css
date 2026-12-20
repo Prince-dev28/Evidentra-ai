@@ -23,6 +23,8 @@
   --text-muted: #8E9BBA;
 
   --border: rgba(148, 163, 184, 0.14);
+  --scrollbar-thumb: rgba(148, 163, 184, 0.38);
+  --scrollbar-thumb-hover: rgba(155, 123, 255, 0.78);
 
   --success: #22C997;
   --danger: #FF5577;
@@ -78,6 +80,8 @@ html[data-theme="light"] {
   --text-muted: #8490A5;
 
   --border: rgba(71, 85, 105, 0.14);
+  --scrollbar-thumb: rgba(121, 85, 232, 0.3);
+  --scrollbar-thumb-hover: rgba(121, 85, 232, 0.55);
 
   --success: #079669;
   --danger: #E34462;
@@ -635,16 +639,30 @@ html[data-theme="light"] .ev-section {
    SCROLLBAR
 ===================================================== */
 
-html[data-theme="light"] * {
-  scrollbar-color: rgba(121, 85, 232, 0.3) transparent;
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
-html[data-theme="light"] *::-webkit-scrollbar-thumb {
-  background: rgba(121, 85, 232, 0.25);
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }
 
-html[data-theme="light"] *::-webkit-scrollbar-thumb:hover {
-  background: rgba(121, 85, 232, 0.45);
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--scrollbar-thumb);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: padding-box;
 }
 
 /* =====================================================
