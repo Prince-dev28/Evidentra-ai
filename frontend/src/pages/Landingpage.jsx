@@ -1,58 +1,228 @@
+import { useEffect, useRef, useState } from "react";
 import "./LandingPage.css";
 
 import {
   ArrowRight,
   ShieldCheck,
+  ShieldX,
   FileSearch,
   BrainCircuit,
   Zap,
   CheckCircle2,
   FileText,
+  FileCheck2,
   Scale,
   Sparkles,
   Sun,
-  Moon
+  Moon,
+  UploadCloud,
+  ScanSearch,
+  AlertTriangle,
+  GitCompare,
+  ListChecks,
+  Layers,
+  Lock,
+  Menu,
+  X
 } from "lucide-react";
 
-function LandingPage({
-  onGetStarted,
-  theme = "dark",
-  onToggleTheme
-}) {
+// ==========================================
+// VERDICT SEAL (same design as the dashboard)
+// ==========================================
+function Seal({ Icon, word, color, evidence, conflicts, gaps }) {
+  return (
+    <div className="ev-verdict" style={{ "--v": color }} role="img" aria-label={`Example verdict: ${word}`}>
+      <div className="ev-verdict-ring" aria-hidden="true">
+        <div className="ev-verdict-core">
+          <Icon size={30} strokeWidth={2} />
+        </div>
+      </div>
+
+      <div className="ev-verdict-body">
+        <span className="ev-verdict-label">FINAL VERDICT</span>
+        <span className="ev-verdict-word">{word}</span>
+
+        <div className="ev-verdict-stats">
+          <span>
+            <b>{evidence}</b> evidence
+          </span>
+          <span>
+            <b>{conflicts}</b> conflicts
+          </span>
+          <span>
+            <b>{gaps}</b> gaps
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const FACTS = [
+  { Icon: FileText, text: "PDF & TXT documents" },
+  { Icon: Layers, text: "Up to 30 documents per case" },
+  { Icon: GitCompare, text: "Conflict detection" },
+  { Icon: ListChecks, text: "Missing-information alerts" }
+];
+
+const FEATURES = [
+  {
+    Icon: FileSearch,
+    tone: "purple",
+    title: "Document Intelligence",
+    text: "Extract the facts that matter from policies, records and corrections, and understand their context."
+  },
+  {
+    Icon: BrainCircuit,
+    tone: "cyan",
+    title: "Evidence-Based Analysis",
+    text: "Every fact is checked against your eligibility criteria, so the verdict follows from the documents, not guesswork."
+  },
+  {
+    Icon: GitCompare,
+    tone: "amber",
+    title: "Conflict Detection",
+    text: "When two documents contradict each other, Evidentra flags it instead of quietly picking a side."
+  },
+  {
+    Icon: ListChecks,
+    tone: "green",
+    title: "Missing-Info Alerts",
+    text: "See exactly which information is needed to reach a complete decision, before it becomes a problem."
+  }
+];
+
+const OUTCOMES = [
+  {
+    key: "eligible",
+    Icon: ShieldCheck,
+    word: "Eligible",
+    color: "var(--success)",
+    counts: [3, 0, 0],
+    text: "The evidence satisfies every requirement, and you can see which documents proved it."
+  },
+  {
+    key: "review",
+    Icon: AlertTriangle,
+    word: "Needs Review",
+    color: "var(--warning)",
+    counts: [2, 1, 2],
+    text: "The evidence is incomplete or conflicting. Evidentra lists the conflicts and what is missing."
+  },
+  {
+    key: "ineligible",
+    Icon: ShieldX,
+    word: "Ineligible",
+    color: "var(--danger)",
+    counts: [2, 1, 0],
+    text: "A requirement is not met. The reasoning explains which one, and why."
+  }
+];
+
+const STEPS = [
+  {
+    Icon: UploadCloud,
+    title: "Upload documents",
+    text: "Add the policy, records and any supporting evidence for your case, then ask your question."
+  },
+  {
+    Icon: ScanSearch,
+    title: "AI analyzes the evidence",
+    text: "Facts are extracted and checked against the criteria, with conflicts and gaps flagged."
+  },
+  {
+    Icon: ShieldCheck,
+    title: "Get an explainable verdict",
+    text: "Receive the decision with supporting documents, clear reasoning and what is still missing."
+  }
+];
+
+function LandingPage({ onGetStarted, theme = "dark", onToggleTheme }) {
   const isDark = theme === "dark";
+  const rootRef = useRef(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Close the mobile menu with Escape, or when the screen becomes wide
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth > 900) setMenuOpen(false);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
+
+  const closeMenu = () => setMenuOpen(false);
+
+  // Fade sections in as they scroll into view
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+
+    const items = root.querySelectorAll(".reveal");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      items.forEach((item) => item.classList.add("is-visible"));
+      return undefined;
+    }
+
+    root.classList.add("reveal-ready");
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    items.forEach((item) => observer.observe(item));
+
+    return () => {
+      observer.disconnect();
+      root.classList.remove("reveal-ready");
+    };
+  }, []);
 
   return (
-    <div className={`landing-page ${isDark ? "dark-theme" : "light-theme"}`}>
-
-      {/* NAVBAR */}
-      <nav className="landing-navbar">
-
-        {/* LOGO */}
-        <div className="landing-logo">
+    <div
+      ref={rootRef}
+      className={`landing-page ${isDark ? "dark-theme" : "light-theme"}`}
+    >
+      {/* ==========================================
+          NAVBAR
+      ========================================== */}
+      <nav className="landing-navbar" aria-label="Main navigation">
+        <a href="#top" className="landing-logo">
           <img
-            className="landing-logo-wordmark"
+            className="landing-logo-image"
             src={isDark
               ? "/images/evidentra-wordmark.png"
               : "/images/evidentra-wordmark-light.png"}
             alt="Evidentra Decision Intelligence"
           />
-        </div>
+        </a>
 
-
-        {/* NAVIGATION LINKS */}
         <div className="landing-nav-links">
-
           <a href="#features">Features</a>
-
+          <a href="#outcomes">Verdicts</a>
           <a href="#how-it-works">How It Works</a>
-
         </div>
 
-
-        {/* NAVIGATION ACTIONS */}
         <div className="landing-nav-actions">
-
-          {/* THEME TOGGLE */}
           <button
             type="button"
             className="theme-toggle"
@@ -61,15 +231,9 @@ function LandingPage({
             aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
             aria-pressed={!isDark}
           >
-            {isDark ? (
-              <Sun size={19} />
-            ) : (
-              <Moon size={19} />
-            )}
+            {isDark ? <Sun size={19} /> : <Moon size={19} />}
           </button>
 
-
-          {/* GET STARTED */}
           <button
             type="button"
             className="landing-start-button"
@@ -79,42 +243,63 @@ function LandingPage({
             <ArrowRight size={16} />
           </button>
 
+          <button
+            type="button"
+            className="landing-menu-toggle"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="landing-mobile-menu"
+          >
+            {menuOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
         </div>
 
+        {/* MOBILE MENU */}
+        <div
+          id="landing-mobile-menu"
+          className={`landing-mobile-menu ${menuOpen ? "open" : ""}`}
+        >
+          <a href="#features" onClick={closeMenu}>Features</a>
+          <a href="#outcomes" onClick={closeMenu}>Verdicts</a>
+          <a href="#how-it-works" onClick={closeMenu}>How It Works</a>
+
+          <button
+            type="button"
+            className="landing-primary-button"
+            onClick={() => {
+              closeMenu();
+              onGetStarted();
+            }}
+          >
+            Get Started
+            <ArrowRight size={17} />
+          </button>
+        </div>
       </nav>
 
-
       {/* ==========================================
-          HERO SECTION
+          HERO
       ========================================== */}
-
-      <section className="landing-hero">
-
+      <header className="landing-hero" id="top">
         <div className="landing-hero-content">
-
           <div className="landing-announcement">
-
             <Sparkles size={14} />
-
             AI-POWERED EVIDENCE ANALYSIS
-
           </div>
 
-
           <h1>
-            Turn Complex Documents Into
-            <span> Clear Decisions.</span>
+            Turn complex documents into
+            <span> clear, explainable decisions.</span>
           </h1>
 
-
           <p className="landing-hero-description">
-            Analyze documents, identify critical evidence, and make
-            reliable eligibility decisions with the power of AI.
+            Upload your documents, ask a question, and get an eligibility
+            verdict backed by the exact evidence, the conflicts found, and
+            anything still missing.
           </p>
 
-
           <div className="landing-hero-buttons">
-
             <button
               type="button"
               className="landing-primary-button"
@@ -124,425 +309,256 @@ function LandingPage({
               <ArrowRight size={18} />
             </button>
 
-
-            <a
-              href="#features"
-              className="landing-secondary-button"
-            >
-              Explore Features
+            <a href="#outcomes" className="landing-secondary-button">
+              See example verdicts
             </a>
-
           </div>
 
-
-          <div className="landing-trust">
-
-            <ShieldCheck
-              size={17}
-              className="landing-trust-icon"
-            />
-
-            <p>
-              Evidence-backed decisions.
-              <span>•</span>
-              Transparent reasoning.
-            </p>
-
-          </div>
-
+          <ul className="landing-trust">
+            <li>
+              <CheckCircle2 size={16} /> Evidence-backed
+            </li>
+            <li>
+              <CheckCircle2 size={16} /> Transparent reasoning
+            </li>
+            <li>
+              <CheckCircle2 size={16} /> Conflicts flagged
+            </li>
+          </ul>
         </div>
-
 
         {/* HERO VISUAL */}
         <div className="landing-hero-visual">
+          <div className="hero-glow" aria-hidden="true"></div>
 
-          <div className="hero-glow"></div>
-
-
-          {/* ANALYSIS PREVIEW CARD */}
           <div className="analysis-preview">
-
             <div className="preview-top">
-
               <div>
-
-                <span className="preview-label">
-                  EVIDENTRA AI
-                </span>
-
+                <span className="preview-label">EVIDENTRA AI</span>
                 <h3>Analysis Overview</h3>
-
               </div>
-
 
               <div className="preview-live">
-
                 <span></span>
-
                 Completed
-
               </div>
-
             </div>
 
-
-            {/* CASE INFORMATION */}
             <div className="preview-case">
-
               <div className="preview-file-icon">
                 <FileText size={22} />
               </div>
 
-
               <div>
-
-                <h4>Eligibility Case Analysis</h4>
-
-                <p>Document verification completed</p>
-
+                <h4>CASE-2026-014</h4>
+                <p>Is the student eligible for the placement drive?</p>
               </div>
-
-
-              <CheckCircle2
-                className="preview-check"
-                size={19}
-              />
-
             </div>
 
-
-            <div className="preview-divider"></div>
-
-
-            {/* EVIDENCE HEADING */}
             <div className="preview-section-heading">
-
-              <span>Evidence Analysis</span>
-
-              <span>Verified</span>
-
+              <span>Supporting evidence</span>
+              <span>3 documents</span>
             </div>
 
-
-            {/* DOCUMENTS */}
             <div className="preview-document">
-
               <FileText size={17} />
-
               Academic Record
-
-              <CheckCircle2 size={16} />
-
+              <b>D1</b>
             </div>
-
 
             <div className="preview-document">
-
               <Scale size={17} />
-
-              Eligibility Policy
-
-              <CheckCircle2 size={16} />
-
+              Placement Policy
+              <b>D2</b>
             </div>
 
+            <div className="preview-document">
+              <FileCheck2 size={17} />
+              Attendance Correction
+              <b>D3</b>
+            </div>
 
-            {/* FINAL DECISION */}
-            <div className="preview-result">
-
-              <div className="preview-result-icon">
-
-                <CheckCircle2 size={25} />
-
-              </div>
-
-
-              <div>
-
-                <span>FINAL DECISION</span>
-
-                <h2>Eligible</h2>
-
-                <p>All eligibility conditions satisfied</p>
-
-              </div>
-
-
-              <Sparkles
-                className="preview-sparkle"
-                size={20}
+            <div className="preview-seal">
+              <Seal
+                Icon={ShieldCheck}
+                word="Eligible"
+                color="var(--success)"
+                evidence={3}
+                conflicts={0}
+                gaps={0}
               />
-
             </div>
 
-
-            {/* PREVIEW FOOTER */}
             <div className="preview-footer">
-
-              <ShieldCheck size={15} />
-
+              <Lock size={14} />
               Decision supported by verified evidence
-
             </div>
-
           </div>
 
-
-          {/* FLOATING CARD 1 */}
           <div className="floating-card floating-card-one">
-
             <div className="floating-icon purple-icon">
-
               <FileSearch size={19} />
-
             </div>
 
-
             <div>
-
-              <strong>Smart Analysis</strong>
-
+              <strong>Smart analysis</strong>
               <span>Documents analyzed</span>
-
             </div>
-
           </div>
 
-
-          {/* FLOATING CARD 2 */}
           <div className="floating-card floating-card-two">
-
             <div className="floating-icon cyan-icon">
-
               <ShieldCheck size={19} />
-
             </div>
-
 
             <div>
-
-              <strong>Verified Evidence</strong>
-
+              <strong>Verified evidence</strong>
               <span>Reliable decisions</span>
-
             </div>
-
           </div>
-
         </div>
-
-      </section>
-
+      </header>
 
       {/* ==========================================
-          FEATURES SECTION
+          FACTS STRIP
       ========================================== */}
-
-      <section
-        className="landing-features"
-        id="features"
-      >
-
-        <div className="landing-section-heading">
-
-          <span>POWERFUL CAPABILITIES</span>
-
-
-          <h2>
-            Smarter Decisions.
-            <span> Stronger Evidence.</span>
-          </h2>
-
-
-          <p>
-            Everything you need to transform unstructured documents
-            into meaningful decisions.
-          </p>
-
-        </div>
-
-
-        <div className="landing-feature-grid">
-
-          {/* FEATURE 1 */}
-          <div className="landing-feature-card">
-
-            <div className="landing-feature-icon purple-icon">
-
-              <FileSearch size={24} />
-
-            </div>
-
-
-            <h3>Document Intelligence</h3>
-
-
-            <p>
-              Extract important information from uploaded documents
-              and understand their context.
-            </p>
-
+      <section className="landing-facts" aria-label="Key facts">
+        {FACTS.map(({ Icon, text }) => (
+          <div className="landing-fact reveal" key={text}>
+            <Icon size={19} />
+            <span>{text}</span>
           </div>
-
-
-          {/* FEATURE 2 */}
-          <div className="landing-feature-card">
-
-            <div className="landing-feature-icon cyan-icon">
-
-              <BrainCircuit size={24} />
-
-            </div>
-
-
-            <h3>AI-Powered Analysis</h3>
-
-
-            <p>
-              Analyze evidence against eligibility criteria and
-              identify missing information.
-            </p>
-
-          </div>
-
-
-          {/* FEATURE 3 */}
-          <div className="landing-feature-card">
-
-            <div className="landing-feature-icon green-icon">
-
-              <ShieldCheck size={24} />
-
-            </div>
-
-
-            <h3>Evidence-Based Decisions</h3>
-
-
-            <p>
-              Get transparent decisions supported by relevant
-              documents and clear reasoning.
-            </p>
-
-          </div>
-
-        </div>
-
+        ))}
       </section>
 
+      {/* ==========================================
+          FEATURES
+      ========================================== */}
+      <section className="landing-features" id="features">
+        <div className="landing-section-heading reveal">
+          <span>POWERFUL CAPABILITIES</span>
+
+          <h2>
+            Smarter decisions.
+            <em> Stronger evidence.</em>
+          </h2>
+
+          <p>
+            Everything you need to turn unstructured documents into decisions
+            you can defend.
+          </p>
+        </div>
+
+        <div className="landing-feature-grid">
+          {FEATURES.map(({ Icon, tone, title, text }, index) => (
+            <div
+              className="landing-feature-card reveal"
+              style={{ transitionDelay: `${index * 70}ms` }}
+              key={title}
+            >
+              <div className={`landing-feature-icon ${tone}-icon`}>
+                <Icon size={24} />
+              </div>
+
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ==========================================
+          OUTCOMES
+      ========================================== */}
+      <section className="landing-outcomes" id="outcomes">
+        <div className="landing-section-heading reveal">
+          <span>THREE POSSIBLE OUTCOMES</span>
+
+          <h2>
+            Every verdict,
+            <em> always explained.</em>
+          </h2>
+
+          <p>
+            No black box. Each result shows the evidence behind it, the
+            conflicts found, and the gaps left.
+          </p>
+        </div>
+
+        <div className="landing-outcome-grid">
+          {OUTCOMES.map(({ key, Icon, word, color, counts, text }, index) => (
+            <article
+              className="landing-outcome-card reveal"
+              style={{ "--v": color, transitionDelay: `${index * 80}ms` }}
+              key={key}
+            >
+              <span className="outcome-tag">EXAMPLE</span>
+
+              <Seal
+                Icon={Icon}
+                word={word}
+                color={color}
+                evidence={counts[0]}
+                conflicts={counts[1]}
+                gaps={counts[2]}
+              />
+
+              <p>{text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
 
       {/* ==========================================
           HOW IT WORKS
       ========================================== */}
-
-      <section
-        className="landing-process"
-        id="how-it-works"
-      >
-
-        <div className="landing-section-heading">
-
+      <section className="landing-process" id="how-it-works">
+        <div className="landing-section-heading reveal">
           <span>SIMPLE WORKFLOW</span>
 
+          <h2>How Evidentra AI works</h2>
 
-          <h2>How Evidentra AI Works</h2>
-
-
-          <p>
-            Three simple steps to turn documents into clear,
-            evidence-backed decisions.
-          </p>
-
+          <p>Three steps from a pile of documents to a clear decision.</p>
         </div>
 
+        <ol className="landing-steps">
+          {STEPS.map(({ Icon, title, text }, index) => (
+            <li
+              className="landing-step reveal"
+              style={{ transitionDelay: `${index * 90}ms` }}
+              key={title}
+            >
+              <div className="step-top">
+                <span className="step-number">0{index + 1}</span>
 
-        <div className="landing-steps">
+                <div className="step-icon">
+                  <Icon size={22} />
+                </div>
+              </div>
 
-          {/* STEP 1 */}
-          <div className="landing-step">
-
-            <span className="step-number">01</span>
-
-
-            <h3>Upload Documents</h3>
-
-
-            <p>
-              Upload the documents related to your case.
-              Evidentra AI extracts the relevant information.
-            </p>
-
-          </div>
-
-
-          {/* STEP 2 */}
-          <div className="landing-step">
-
-            <span className="step-number">02</span>
-
-
-            <h3>AI Analyzes Evidence</h3>
-
-
-            <p>
-              AI extracts facts and evaluates relevant evidence
-              against the eligibility criteria.
-            </p>
-
-          </div>
-
-
-          {/* STEP 3 */}
-          <div className="landing-step">
-
-            <span className="step-number">03</span>
-
-
-            <h3>Get Your Decision</h3>
-
-
-            <p>
-              Receive a decision with supporting evidence,
-              transparent reasoning, and missing information.
-            </p>
-
-          </div>
-
-        </div>
-
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
-
 
       {/* ==========================================
           CALL TO ACTION
       ========================================== */}
-
-      <section className="landing-cta">
-
-        <div className="cta-glow"></div>
-
+      <section className="landing-cta reveal">
+        <div className="cta-glow" aria-hidden="true"></div>
 
         <div className="cta-content">
-
           <div className="cta-icon">
-
             <Zap size={25} />
-
           </div>
-
 
           <span>MAKE BETTER DECISIONS</span>
 
+          <h2>Ready to make smarter decisions?</h2>
 
-          <h2>
-            Ready to Make Smarter Decisions?
-          </h2>
-
-
-          <p>
-            Experience intelligent document analysis with Evidentra AI.
-          </p>
-
+          <p>Experience intelligent document analysis with Evidentra AI.</p>
 
           <button
             type="button"
@@ -552,37 +568,37 @@ function LandingPage({
             Get Started Now
             <ArrowRight size={18} />
           </button>
-
         </div>
-
       </section>
-
 
       {/* ==========================================
           FOOTER
       ========================================== */}
-
       <footer className="landing-footer">
-
         <div className="landing-footer-brand">
           <img
-            className="landing-footer-wordmark"
+            className="landing-footer-logo"
             src={isDark
               ? "/images/evidentra-wordmark.png"
               : "/images/evidentra-wordmark-light.png"}
             alt="Evidentra Decision Intelligence"
           />
+
+          <div>
+            <p>Intelligence behind every decision.</p>
+          </div>
         </div>
 
+        <nav className="landing-footer-links" aria-label="Footer">
+          <a href="#features">Features</a>
+          <a href="#outcomes">Verdicts</a>
+          <a href="#how-it-works">How It Works</a>
+        </nav>
 
         <span className="landing-copyright">
-
           © 2026 Evidentra AI. All rights reserved.
-
         </span>
-
       </footer>
-
     </div>
   );
 }
